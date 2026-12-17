@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario circolari</title>
+<meta name="theme-color" content="#1B3A6B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Calendario circolari</h1>
+  <p>ITT Belluzzi – Da Vinci, Rimini</p>
+  <span id="who" class="who"></span>
+</header>
+<main class="layout">
+  <aside>
+    <section class="panel" aria-labelledby="h-prof">
+      <h2 id="h-prof">Il tuo profilo</h2>
+      <div class="names">
+        <label>Nome <input id="nome" class="in" type="text" autocomplete="given-name"></label>
+        <label>Cognome <input id="cognome" class="in" type="text" autocomplete="family-name"></label>
+      </div>
+      <div class="seg" role="group" aria-label="Chi sei">
+        <button type="button" id="roleS" aria-pressed="true">Studente</button>
+        <button type="button" id="roleD" aria-pressed="false">Docente</button>
+      </div>
+      <label class="field" for="classes" id="classesLabel">La tua classe</label>
+      <input id="classes" class="in" type="search" placeholder="es. 5I" autocomplete="off" spellcheck="false">
+      <p class="muted hint" id="classesHint"></p>
+      <p class="muted hint">Nome e cognome restano solo su questo dispositivo.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-import">
+      <h2 id="h-import">Carica una circolare</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".pdf,.docx,.txt" hidden>
+        <strong>Trascina qui il file</strong>
+        <span>PDF, Word (.docx) o testo. Oppure tocca per scegliere.</span>
+      </label>
+      <details>
+        <summary>Incolla il testo (per immagini e scansioni)</summary>
+        <textarea id="paste" rows="6" placeholder="Incolla il testo della circolare"></textarea>
+        <button type="button" id="parsePaste" class="btn">Leggi il testo</button>
+      </details>
+      <p id="msg" role="status" class="msg"></p>
+    </section>
+
+    <section class="panel" id="review" hidden aria-labelledby="h-review">
+      <h2 id="h-review">Controlla gli eventi trovati</h2>
+      <p id="reviewSummary" class="muted"></p>
+      <ul id="warnings" class="warnings"></ul>
+      <div class="table-wrap"><table id="reviewTable"></table></div>
+      <div class="actions">
+        <button type="button" id="confirm" class="btn primary">Aggiungi al calendario</button>
+        <button type="button" id="cancel" class="btn">Annulla</button>
+        <button type="button" id="saveNote" class="btn" hidden>Salva come avviso senza scadenza</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-man">
+      <h2 id="h-man">Aggiungi un impegno</h2>
+      <p class="muted hint">Per impegni comunicati via mail o a voce.</p>
+      <div class="manual">
+        <label>Titolo <input id="mTitle" class="in" type="text" autocomplete="off"></label>
+        <label>Data (vuota = senza scadenza) <input id="mDate" class="in" type="date"></label>
+        <label>Dalle <input id="mStart" class="in" type="time" value="14:45"></label>
+        <label>Alle <input id="mEnd" class="in" type="time" value="15:45"></label>
+        <label>Tipo <select id="mTipo" class="in">
+          <option value="">Riconosci dal titolo</option><option value="verifica">Verifica</option>
+          <option value="voti">Voti</option><option value="uscita">Uscita</option><option value="altro">Altro</option></select></label>
+        <label>Classe (facoltativa) <input id="mClass" class="in" type="text" maxlength="4" autocomplete="off"></label>
+        <label class="chk"><input type="checkbox" id="mImp"> Importante (rosso)</label>
+      </div>
+      <button type="button" id="mAdd" class="btn primary">Aggiungi impegno</button>
+      <p id="mMsg" role="status" class="msg"></p>
+    </section>
+  </aside>
+
+  <section class="panel cal" aria-labelledby="h-cal">
+    <div class="toolbar">
+      <h2 id="h-cal"><span id="monthLabel"></span></h2>
+      <div class="tools">
+        <button type="button" id="prev" class="btn" aria-label="Mese precedente">‹</button>
+        <button type="button" id="today" class="btn">Oggi</button>
+        <button type="button" id="next" class="btn" aria-label="Mese successivo">›</button>
+        <label class="sr-label">Classe
+          <select id="filter"></select>
+        </label>
+        <button type="button" id="ics" class="btn">Esporta .ics</button>
+      </div>
+    </div>
+    <div class="search">
+      <input id="q" class="in" type="search" placeholder="Cerca: verifiche, voti, uscite, classe, data…" aria-label="Cerca nel calendario" autocomplete="off">
+      <button type="button" id="notif" class="btn" aria-pressed="false" title="Avvisi per gli impegni di oggi e domani, quando l'app è aperta">Avvisi: no</button>
+    </div>
+    <div id="tipi" class="chips" role="group" aria-label="Tipo di impegno"></div>
+    <div id="stati" class="chips legend" role="group" aria-label="Stato dell'impegno"></div>
+    <div id="grid" class="grid" role="grid"></div>
+    <h3>Agenda del mese</h3>
+    <div id="agenda" class="agenda"></div>
+    <p class="muted foot"><button type="button" id="clear" class="link">Cancella tutti gli eventi salvati</button></p>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="parser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
